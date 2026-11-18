@@ -1415,7 +1415,7 @@ fn draw(
     let hints: Vec<Span> = [
         ("Tab", "pick"),
         ("Enter", "print"),
-        ("^J", "jump"),
+        ("^J", "go to folder"),
         ("^O", "open"),
         ("^E", "explorer"),
         ("^B", "app"),

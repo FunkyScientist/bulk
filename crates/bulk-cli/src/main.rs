@@ -3,6 +3,7 @@
 
 mod delete;
 mod find;
+mod help;
 mod jump;
 mod load;
 mod out;
@@ -46,7 +47,8 @@ Search syntax (bulk search, --filter, bulk find)
         `bulk <folder>` opens a folder in the Bulk app; `bulk` on its own searches \
         interactively. The other commands print tables, or JSON with --json.",
     args_conflicts_with_subcommands = true,
-    after_long_help = QUERY_HELP
+    styles = help::styles(),
+    after_long_help = help::table(QUERY_HELP)
 )]
 struct Cli {
     /// Folder or drive to open in the Bulk app, e.g. `bulk .`
@@ -67,7 +69,7 @@ enum Cmd {
     /// What's biggest in a folder
     Top(read::TopArgs),
     /// Search files and folders
-    #[command(after_long_help = QUERY_HELP)]
+    #[command(after_long_help = help::table(QUERY_HELP))]
     Search(read::SearchArgs),
     /// Space used by each kind of file, or each extension
     Types(read::TypesArgs),
@@ -82,7 +84,7 @@ enum Cmd {
     /// Write an HTML, CSV or JSON report
     Export(report::ExportArgs),
     /// Search and browse interactively (what `bulk` on its own does)
-    #[command(after_long_help = QUERY_HELP)]
+    #[command(after_long_help = help::table(QUERY_HELP))]
     Find(find::FindArgs),
     /// Move files or folders to the Recycle Bin (lists them first; add --yes)
     Delete(delete::DeleteArgs),
