@@ -48,7 +48,7 @@ pub struct FindArgs {
     #[arg(long, conflicts_with = "json")]
     print0: bool,
     /// Enter goes to the highlighted folder (or the file's folder) instead of
-    /// printing; needs `bulk init` in your shell
+    /// printing it, like Ctrl+J
     #[arg(short, long)]
     jump: bool,
     #[command(flatten)]
@@ -294,7 +294,7 @@ pub fn find(a: FindArgs) -> anyhow::Result<()> {
             let Some(d) = drive(&drives, row.letter) else {
                 return Ok(());
             };
-            crate::shell::jump(&d.l.tree.path(jump_dir(&d.l.tree, row.id)))
+            crate::jump::jump(&d.l.tree.path(jump_dir(&d.l.tree, row.id)))
         }
         Exit::Print(rows) => {
             save_history(&ui.history, &ui.input);
@@ -1658,7 +1658,7 @@ fn draw_help(f: &mut ratatui::Frame, t: &Theme) {
         ("Enter", "print the picked paths (or this one) and quit"),
         (
             "Ctrl+J",
-            "go to this folder, or the file's folder (bulk init)",
+            "go to this folder, or the file's folder, in your shell",
         ),
         ("Ctrl+O", "open"),
         ("Ctrl+E", "show in Explorer"),

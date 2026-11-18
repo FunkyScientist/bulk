@@ -3,11 +3,11 @@
 
 mod delete;
 mod find;
+mod jump;
 mod load;
 mod out;
 mod read;
 mod report;
-mod shell;
 mod theme;
 
 use std::path::PathBuf;
@@ -88,9 +88,6 @@ enum Cmd {
     Delete(delete::DeleteArgs),
     /// Put back what `bulk delete` recycled, or list recent deletes
     Restore(delete::RestoreArgs),
-    /// Set up your shell so Ctrl+J in `bulk find` changes folder
-    #[command(long_about = shell::INIT_HELP)]
-    Init { shell: shell::Shell },
 }
 
 fn main() {
@@ -121,7 +118,6 @@ fn run(cmd: Cmd) -> anyhow::Result<()> {
         Cmd::Export(a) => report::export(a),
         Cmd::Delete(a) => delete::delete(a),
         Cmd::Restore(a) => delete::restore(a),
-        Cmd::Init { shell } => shell::init(shell),
     }
 }
 
