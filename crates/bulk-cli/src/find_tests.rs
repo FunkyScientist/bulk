@@ -76,6 +76,7 @@ fn ui(scope: Scope) -> Ui {
         hist_pos: None,
         list_area: Rect::new(0, 2, 80, 20),
         waiting: None,
+        jump: false,
     }
 }
 
@@ -163,6 +164,40 @@ fn search_pick_and_print() {
     };
     let d = s.drives.read().unwrap();
     assert_eq!(d[0].l.tree.path(rows[0].id), "Q:\\a\\sub\\deep.log");
+}
+
+#[test]
+fn ctrl_j_jumps_to_the_folder() {
+    let s = shared();
+    let mut u = ui(Scope::Folder('Q', r"Q:\a".into()));
+    refresh(&mut u, &s.drives.read().unwrap());
+    let path = |e: Option<Exit>| {
+        let Some(Exit::Jump(r)) = e else {
+            panic!("should jump");
+        };
+        let t = &s.drives.read().unwrap()[0].l.tree;
+        t.path(jump_dir(t, r.id))
+    };
+    // A file goes to its folder, a folder to itself.
+    assert_eq!(
+        path(press(&mut u, &s, KeyCode::Char('j'), KeyModifiers::CONTROL)),
+        r"Q:\a"
+    );
+    u.sel = 2;
+    assert_eq!(
+        path(press(&mut u, &s, KeyCode::Char('j'), KeyModifiers::CONTROL)),
+        r"Q:\a\sub"
+    );
+
+    assert!(matches!(
+        press(&mut u, &s, KeyCode::Enter, KeyModifiers::NONE),
+        Some(Exit::Print(_))
+    ));
+    u.jump = true;
+    assert_eq!(
+        path(press(&mut u, &s, KeyCode::Enter, KeyModifiers::NONE)),
+        r"Q:\a\sub"
+    );
 }
 
 #[test]

@@ -461,6 +461,7 @@ fill it.
 | Tab, Shift+Tab           | Pick or unpick, and move                                      |
 | Ctrl+A                   | Pick everything listed                                        |
 | Enter                    | Print the picked paths (or the highlighted one) and quit      |
+| Ctrl+J                   | Go to the highlighted folder, or the file's folder, and quit  |
 | Ctrl+O / Ctrl+E / Ctrl+B | Open / show in Explorer / show in the Bulk app                |
 | Alt+C                    | Copy the paths                                                |
 | Ctrl+D                   | Move to the Recycle Bin, after a confirmation                 |
@@ -473,6 +474,23 @@ fill it.
 Enter prints to stdout while the finder draws on the terminal, so it works in
 pipelines like fzf: `code (bulk find ext:log)` in PowerShell. `--print0` separates
 paths with NUL, `--json` prints full details.
+
+**Jumping to a folder.** Ctrl+J (or Enter with `bulk find --jump`) changes your
+shell's folder. A program can't change the folder of the shell that started it, so
+this needs a small wrapper from `bulk init`; without it, Ctrl+J prints the folder.
+The wrapper replaces `bulk` with a function that names a temporary file in
+`BULK_JUMP`, runs `bulk.exe`, then goes to whatever the finder wrote there.
+
+| Shell                | Set up                                                                       |
+| -------------------- | ---------------------------------------------------------------------------- |
+| PowerShell           | Add `Invoke-Expression (& bulk init powershell \| Out-String)` to `$PROFILE` |
+| bash, zsh (Git Bash) | Add `eval "$(bulk init bash)"` to `~/.bashrc`                                |
+| cmd                  | Run `bulk init cmd`                                                          |
+
+cmd has no functions, so `bulk init cmd` writes a batch file to
+`%LOCALAPPDATA%\Bulk\shell\bulk.cmd` and prints a `doskey` macro for it, plus the
+`reg add` command that loads the macro in every cmd window (through cmd's
+`AutoRun`, which it replaces if you already use one).
 
 ---
 

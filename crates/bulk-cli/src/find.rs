@@ -47,6 +47,10 @@ pub struct FindArgs {
     /// Separate the printed paths with NUL instead of new lines
     #[arg(long, conflicts_with = "json")]
     print0: bool,
+    /// Enter goes to the highlighted folder (or the file's folder) instead of
+    /// printing; needs `bulk init` in your shell
+    #[arg(short, long)]
+    jump: bool,
     #[command(flatten)]
     fresh: Freshness,
 }
@@ -211,6 +215,8 @@ struct Ui {
     /// When the search being worked on was asked for; the old results stay up
     /// meanwhile, as in fzf.
     waiting: Option<Instant>,
+    /// Enter jumps (`--jump`).
+    jump: bool,
 }
 
 struct Confirm {
@@ -221,6 +227,7 @@ struct Confirm {
 enum Exit {
     Quit,
     Print(Vec<Row>),
+    Jump(Row),
 }
 
 pub fn find(a: FindArgs) -> anyhow::Result<()> {
@@ -270,6 +277,7 @@ pub fn find(a: FindArgs) -> anyhow::Result<()> {
         hist_pos: None,
         list_area: Rect::default(),
         waiting: None,
+        jump: a.jump,
     };
     let theme = Theme::load();
 
@@ -280,6 +288,14 @@ pub fn find(a: FindArgs) -> anyhow::Result<()> {
 
     match r? {
         Exit::Quit => Ok(()),
+        Exit::Jump(row) => {
+            save_history(&ui.history, &ui.input);
+            let drives = shared.drives.read().unwrap();
+            let Some(d) = drive(&drives, row.letter) else {
+                return Ok(());
+            };
+            crate::shell::jump(&d.l.tree.path(jump_dir(&d.l.tree, row.id)))
+        }
         Exit::Print(rows) => {
             save_history(&ui.history, &ui.input);
             let drives = shared.drives.read().unwrap();
@@ -303,6 +319,15 @@ pub fn find(a: FindArgs) -> anyhow::Result<()> {
             }
             Ok(())
         }
+    }
+}
+
+/// Where Ctrl+J goes: the folder itself, or the file's folder.
+fn jump_dir(t: &bulk_core::tree::Tree, id: NodeId) -> NodeId {
+    if t.get(id).is_dir() {
+        id
+    } else {
+        t.get(id).parent
     }
 }
 
@@ -704,6 +729,16 @@ fn key(
                 return Ok(Some(Exit::Quit));
             }
             set_input(ui, String::new());
+        }
+        KeyCode::Enter if ui.jump => {
+            if let Some(&r) = ui.rows.get(ui.sel) {
+                return Ok(Some(Exit::Jump(r)));
+            }
+        }
+        KeyCode::Char('j') if ctrl => {
+            if let Some(&r) = ui.rows.get(ui.sel) {
+                return Ok(Some(Exit::Jump(r)));
+            }
         }
         KeyCode::Enter => {
             let rows = acting_on(ui);
@@ -1380,6 +1415,7 @@ fn draw(
     let hints: Vec<Span> = [
         ("Tab", "pick"),
         ("Enter", "print"),
+        ("^J", "jump"),
         ("^O", "open"),
         ("^E", "explorer"),
         ("^B", "app"),
@@ -1620,6 +1656,10 @@ fn draw_help(f: &mut ratatui::Frame, t: &Theme) {
         ("Tab / Shift+Tab", "pick or unpick, and move"),
         ("Ctrl+A", "pick everything listed"),
         ("Enter", "print the picked paths (or this one) and quit"),
+        (
+            "Ctrl+J",
+            "go to this folder, or the file's folder (bulk init)",
+        ),
         ("Ctrl+O", "open"),
         ("Ctrl+E", "show in Explorer"),
         ("Ctrl+B", "show in the Bulk app"),
