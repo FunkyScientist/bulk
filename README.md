@@ -1,6 +1,31 @@
+<div align="center">
+
+<img src="assets/icon.svg" alt="Bulk logo" width="112" />
+
 # Bulk
 
-A fast, friendly disk space analyzer for Windows.
+**A fast, friendly disk space analyzer for Windows.**
+
+Scan a drive with a million files in about 5 seconds, then watch it update live.
+
+[![Checks](https://github.com/FunkyScientist/bulk/actions/workflows/checks.yml/badge.svg)](https://github.com/FunkyScientist/bulk/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/FunkyScientist/bulk?include_prereleases&label=release)](https://github.com/FunkyScientist/bulk/releases)
+![Windows](https://img.shields.io/badge/platform-Windows-6a58f5)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111218)](LICENSE)
+
+[Download](https://github.com/FunkyScientist/bulk/releases) ·
+[Screens](#screens) ·
+[Using Bulk](#using-bulk) ·
+[Command line](#command-line) ·
+[How it works](#how-it-works)
+
+<br />
+
+<img src="showcase/browse.png" alt="Bulk's Browse tab: a file list beside a treemap of the C: drive" width="100%" />
+
+</div>
+
+<br />
 
 Bulk reads the NTFS master file table (MFT) directly, so a full scan of a drive with
 1–2 million files takes about 5 seconds. After that it doesn't rescan: it follows the
@@ -8,7 +33,11 @@ NTFS change journal and keeps the picture up to date live while you browse.
 
 It's built with Rust (scanning, data, layouts) and Svelte 5 inside Tauri 2 (the UI).
 
+## Contents
+
 - [What it does](#what-it-does)
+- [Screens](#screens)
+- [Install](#install)
 - [Using Bulk](#using-bulk)
 - [How it works](#how-it-works)
 - [Project layout](#project-layout)
@@ -45,6 +74,54 @@ It's built with Rust (scanning, data, layouts) and Svelte 5 inside Tauri 2 (the 
 | **Explorer integration** | "Analyze with Bulk" on any folder or drive's right-click menu.                                                                                                                                                                         |
 | **Command line**         | `bulk .` opens a folder in the app; `bulk` on its own is an interactive finder; `bulk top`, `search`, `junk`, `changes`, `delete`… print tables or JSON for scripts and AI agents.                                                     |
 | **Scheduled snapshots**  | Optional daily or weekly snapshots in the background, even when Bulk is closed.                                                                                                                                                        |
+
+---
+
+## Screens
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="showcase/search.png"><img src="showcase/search.png" alt="Search palette finding videos over 2 GB on every drive" /></a>
+      <p align="center"><b>Search everywhere</b><br /><sub><code>kind:video size:&gt;2GB</code> across all drives in milliseconds</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="showcase/cleanup.png"><img src="showcase/cleanup.png" alt="Cleanup tab listing node_modules, build output, old installers and caches" /></a>
+      <p align="center"><b>Cleanup suggestions</b><br /><sub>Build output, caches and old downloads, marked safe or check first</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="showcase/types.png"><img src="showcase/types.png" alt="Types tab showing space used by each kind of file" /></a>
+      <p align="center"><b>Storage by type</b><br /><sub>How much space videos, archives, code… take</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="showcase/changes.png"><img src="showcase/changes.png" alt="Changes tab comparing the drive with an earlier snapshot" /></a>
+      <p align="center"><b>What changed</b><br /><sub>Compare with any earlier snapshot, biggest changes first</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="showcase/duplicates.png"><img src="showcase/duplicates.png" alt="Duplicates tab listing sets of identical files" /></a>
+      <p align="center"><b>Duplicate finder</b><br /><sub>Identical files by content, not name</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="showcase/cart.png"><img src="showcase/cart.png" alt="Cleanup cart ready to move items to the Recycle Bin" /></a>
+      <p align="center"><b>Cleanup cart</b><br /><sub>Review everything, then recycle it with undo</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Install
+
+Download the latest `*-setup.exe` from
+[Releases](https://github.com/FunkyScientist/bulk/releases) and run it. It installs
+Bulk per machine into Program Files, adds the `bulk` command to your PATH and the
+_Analyze with Bulk_ entry to Explorer's right-click menu. Fast scans need NTFS
+drives. To build it yourself, see
+[Building the installer](#building-the-installer).
 
 ---
 
