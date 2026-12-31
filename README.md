@@ -33,11 +33,27 @@ NTFS change journal and keeps the picture up to date live while you browse.
 
 It's built with Rust (scanning, data, layouts) and Svelte 5 inside Tauri 2 (the UI).
 
+## Install
+
+With [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```powershell
+winget install FunkyScientist.Bulk
+```
+
+Or download the latest `*-setup.exe` from
+[Releases](https://github.com/FunkyScientist/bulk/releases) and run it.
+
+Either way, Bulk installs per machine into Program Files, adds the `bulk` command to
+your PATH and the _Analyze with Bulk_ entry to Explorer's right-click menu. Fast scans
+need NTFS drives. To build it yourself, see
+[Building the installer](#building-the-installer).
+
 ## Contents
 
+- [Install](#install)
 - [What it does](#what-it-does)
 - [Screens](#screens)
-- [Install](#install)
 - [Using Bulk](#using-bulk)
 - [How it works](#how-it-works)
 - [Project layout](#project-layout)
@@ -111,17 +127,6 @@ It's built with Rust (scanning, data, layouts) and Svelte 5 inside Tauri 2 (the 
     </td>
   </tr>
 </table>
-
----
-
-## Install
-
-Download the latest `*-setup.exe` from
-[Releases](https://github.com/FunkyScientist/bulk/releases) and run it. It installs
-Bulk per machine into Program Files, adds the `bulk` command to your PATH and the
-_Analyze with Bulk_ entry to Explorer's right-click menu. Fast scans need NTFS
-drives. To build it yourself, see
-[Building the installer](#building-the-installer).
 
 ---
 
